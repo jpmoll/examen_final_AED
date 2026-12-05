@@ -1,3 +1,23 @@
+#include <iostream>
+#include <vector>
+#include <thread>
+
+using namespace std;
+
+struct Nodo
+{
+    unsigned long dato;
+    Nodo* izq;
+    Nodo* der;
+
+    Nodo(unsigned long valor)
+    {
+        dato = valor;
+        izq = nullptr;
+        der = nullptr;
+    }
+};
+
 // Suma secuencial de todo un subárbol (lo que hace cada hilo)
 unsigned long SumaSubarbol(Nodo* n)
 {
@@ -43,4 +63,41 @@ unsigned long ThreadingSumArbol(Nodo* raiz, int nivel, unsigned long* sums)
     for (int i = 0; i < usados; i++)
         total += sums[i];
     return total;
+}
+
+int main()
+{
+    // Construcción del árbol
+    Nodo* raiz = new Nodo(10);
+
+    raiz->izq = new Nodo(5);
+    raiz->der = new Nodo(15);
+
+    raiz->izq->izq = new Nodo(3);
+    raiz->izq->der = new Nodo(7);
+
+    raiz->der->izq = new Nodo(12);
+    raiz->der->der = new Nodo(20);
+
+    // Nivel a partir del cual se crearán los hilos
+    int nivel = 2;
+
+    // Espacio para almacenar las sumas parciales
+    unsigned long sums[1 << nivel] = {};
+
+    // Ejecutar suma paralela
+    unsigned long resultado = ThreadingSumArbol(raiz, nivel, sums);
+
+    cout << "Suma total del arbol: " << resultado << endl;
+
+    // Mostrar resultados parciales
+    cout << "\nSumas parciales de los hilos:" << endl;
+    for (int i = 0; i < (1 << nivel); i++)
+    {
+        cout << "Hilo " << i << ": " << sums[i] << endl;
+    }
+
+    // Liberar memoria
+    // (Eliminación recursiva)
+    return 0;
 }
